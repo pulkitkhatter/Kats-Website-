@@ -1,0 +1,733 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>KATS Services — Something Great Is Cooking</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;0,700;1,300;1,400&family=Space+Mono:wght@400;700&family=Outfit:wght@300;400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      *,
+      *::before,
+      *::after {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      :root {
+        --gold: #c8860a;
+        --ember: #ff8c42;
+        --deep: #090909;
+        --surface: #111111;
+        --warm-white: #fff8ee;
+        --muted: #6b6055;
+        --border: rgba(200, 134, 10, 0.2);
+      }
+
+      html {
+        scroll-behavior: smooth;
+      }
+
+      body {
+        background: var(--deep);
+        color: var(--warm-white);
+        font-family: "Outfit", sans-serif;
+        min-height: 100vh;
+        overflow-x: hidden;
+        cursor: default;
+      }
+
+      /* Noise grain overlay */
+      body::before {
+        content: "";
+        position: fixed;
+        inset: 0;
+        background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+        pointer-events: none;
+        z-index: 999;
+        opacity: 0.35;
+      }
+
+      canvas#sparks {
+        position: fixed;
+        inset: 0;
+        pointer-events: none;
+        z-index: 1;
+      }
+
+      /* ─── HEADER ─── */
+      header {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        padding: 1.5rem 2.5rem;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        z-index: 100;
+        border-bottom: 1px solid rgba(200, 134, 10, 0.08);
+        backdrop-filter: blur(12px);
+        background: rgba(9, 9, 9, 0.6);
+      }
+
+      .logo {
+        font-family: "Cormorant Garamond", serif;
+        font-weight: 600;
+        font-size: 1.4rem;
+        letter-spacing: 0.3em;
+        color: var(--warm-white);
+        text-transform: uppercase;
+      }
+      .logo span {
+        color: var(--gold);
+      }
+
+      .badge {
+        font-family: "Space Mono", monospace;
+        font-size: 0.65rem;
+        letter-spacing: 0.2em;
+        color: var(--muted);
+        text-transform: uppercase;
+        border: 1px solid var(--border);
+        padding: 0.4rem 0.9rem;
+        border-radius: 2rem;
+      }
+
+      /* ─── MAIN HERO ─── */
+      main {
+        position: relative;
+        z-index: 10;
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: 8rem 2rem 4rem;
+        text-align: center;
+      }
+
+      .eyebrow {
+        font-family: "Space Mono", monospace;
+        font-size: 0.7rem;
+        letter-spacing: 0.35em;
+        color: var(--gold);
+        text-transform: uppercase;
+        margin-bottom: 2rem;
+        opacity: 0;
+        animation: fadeUp 0.8s ease 0.3s forwards;
+      }
+
+      .headline {
+        font-family: "Cormorant Garamond", serif;
+        font-weight: 700;
+        font-size: clamp(3.5rem, 9vw, 8rem);
+        line-height: 0.95;
+        letter-spacing: -0.02em;
+        max-width: 900px;
+        margin-bottom: 0.5rem;
+        opacity: 0;
+        animation: fadeUp 1s ease 0.5s forwards;
+      }
+
+      .headline em {
+        font-style: italic;
+        font-weight: 300;
+        color: var(--gold);
+        display: block;
+      }
+
+      .shimmer-word {
+        position: relative;
+        display: inline-block;
+        background: linear-gradient(
+          90deg,
+          var(--warm-white) 0%,
+          var(--gold) 30%,
+          var(--ember) 50%,
+          var(--gold) 70%,
+          var(--warm-white) 100%
+        );
+        background-size: 200% auto;
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        animation: shimmer 4s linear infinite;
+      }
+
+      @keyframes shimmer {
+        0% {
+          background-position: 200% center;
+        }
+        100% {
+          background-position: -200% center;
+        }
+      }
+
+      .subline {
+        font-family: "Outfit", sans-serif;
+        font-weight: 300;
+        font-size: clamp(1rem, 2.5vw, 1.3rem);
+        color: rgba(255, 248, 238, 0.45);
+        max-width: 520px;
+        line-height: 1.7;
+        margin: 1.8rem auto 3.5rem;
+        opacity: 0;
+        animation: fadeUp 1s ease 0.7s forwards;
+      }
+
+      /* ─── COUNTDOWN ─── */
+      .countdown {
+        display: flex;
+        gap: 1rem;
+        margin-bottom: 4rem;
+        opacity: 0;
+        animation: fadeUp 1s ease 0.9s forwards;
+      }
+
+      .cd-block {
+        text-align: center;
+        min-width: 72px;
+      }
+
+      .cd-num {
+        font-family: "Cormorant Garamond", serif;
+        font-size: 3rem;
+        font-weight: 600;
+        line-height: 1;
+        color: var(--warm-white);
+        display: block;
+      }
+
+      .cd-label {
+        font-family: "Space Mono", monospace;
+        font-size: 0.55rem;
+        letter-spacing: 0.2em;
+        color: var(--muted);
+        text-transform: uppercase;
+        margin-top: 0.4rem;
+        display: block;
+      }
+
+      .cd-sep {
+        font-family: "Cormorant Garamond", serif;
+        font-size: 2.5rem;
+        color: var(--border);
+        align-self: flex-start;
+        margin-top: 0.15rem;
+      }
+
+      /* ─── EMAIL CTA ─── */
+      .notify-wrap {
+        display: flex;
+        gap: 0;
+        max-width: 420px;
+        width: 100%;
+        border: 1px solid var(--border);
+        border-radius: 3px;
+        overflow: hidden;
+        background: rgba(255, 248, 238, 0.03);
+        opacity: 0;
+        animation: fadeUp 1s ease 1.1s forwards;
+        transition: border-color 0.3s;
+      }
+      .notify-wrap:focus-within {
+        border-color: rgba(200, 134, 10, 0.5);
+        box-shadow: 0 0 30px rgba(200, 134, 10, 0.08);
+      }
+
+      .notify-input {
+        flex: 1;
+        background: transparent;
+        border: none;
+        outline: none;
+        padding: 0.85rem 1.2rem;
+        font-family: "Outfit", sans-serif;
+        font-size: 0.9rem;
+        color: var(--warm-white);
+        font-weight: 300;
+      }
+      .notify-input::placeholder {
+        color: var(--muted);
+      }
+
+      .notify-btn {
+        background: var(--gold);
+        border: none;
+        padding: 0.85rem 1.4rem;
+        font-family: "Space Mono", monospace;
+        font-size: 0.65rem;
+        letter-spacing: 0.15em;
+        text-transform: uppercase;
+        color: #090909;
+        cursor: pointer;
+        transition:
+          background 0.2s,
+          transform 0.1s;
+        white-space: nowrap;
+        font-weight: 700;
+      }
+      .notify-btn:hover {
+        background: var(--ember);
+      }
+      .notify-btn:active {
+        transform: scale(0.98);
+      }
+
+      /* ─── SUCCESS MSG ─── */
+      .success-msg {
+        display: none;
+        font-family: "Space Mono", monospace;
+        font-size: 0.7rem;
+        letter-spacing: 0.2em;
+        color: var(--gold);
+        margin-top: 1rem;
+        text-transform: uppercase;
+      }
+
+      /* ─── VERTICALS ─── */
+      .verticals {
+        position: relative;
+        z-index: 10;
+        padding: 6rem 2rem 8rem;
+        max-width: 1000px;
+        margin: 0 auto;
+      }
+
+      .section-label {
+        font-family: "Space Mono", monospace;
+        font-size: 0.65rem;
+        letter-spacing: 0.3em;
+        color: var(--muted);
+        text-transform: uppercase;
+        text-align: center;
+        margin-bottom: 3rem;
+      }
+
+      .cards {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 1px;
+        background: var(--border);
+        border: 1px solid var(--border);
+      }
+
+      .card {
+        background: var(--deep);
+        padding: 2.5rem 2rem;
+        position: relative;
+        overflow: hidden;
+        transition: background 0.4s;
+      }
+      .card::before {
+        content: "";
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        height: 2px;
+        background: linear-gradient(
+          90deg,
+          transparent,
+          var(--gold),
+          transparent
+        );
+        transform: scaleX(0);
+        transition: transform 0.5s ease;
+      }
+      .card:hover {
+        background: #0f0e0d;
+      }
+      .card:hover::before {
+        transform: scaleX(1);
+      }
+
+      .card-number {
+        font-family: "Cormorant Garamond", serif;
+        font-size: 4rem;
+        font-weight: 700;
+        color: rgba(200, 134, 10, 0.07);
+        line-height: 1;
+        margin-bottom: 1.5rem;
+        transition: color 0.4s;
+      }
+      .card:hover .card-number {
+        color: rgba(200, 134, 10, 0.15);
+      }
+
+      .card-tag {
+        font-family: "Space Mono", monospace;
+        font-size: 0.6rem;
+        letter-spacing: 0.2em;
+        color: var(--gold);
+        text-transform: uppercase;
+        margin-bottom: 0.6rem;
+        display: block;
+      }
+
+      .card-name {
+        font-family: "Cormorant Garamond", serif;
+        font-size: 1.8rem;
+        font-weight: 600;
+        color: var(--warm-white);
+        margin-bottom: 0.8rem;
+        line-height: 1.1;
+      }
+
+      .card-desc {
+        font-size: 0.85rem;
+        color: var(--muted);
+        line-height: 1.7;
+        font-weight: 300;
+      }
+
+      .card-dot {
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: var(--gold);
+        position: absolute;
+        top: 2rem;
+        right: 2rem;
+        opacity: 0.4;
+        animation: pulse 2.5s ease-in-out infinite;
+      }
+      .card:nth-child(2) .card-dot {
+        animation-delay: 0.8s;
+      }
+      .card:nth-child(3) .card-dot {
+        animation-delay: 1.6s;
+      }
+
+      @keyframes pulse {
+        0%,
+        100% {
+          opacity: 0.2;
+          transform: scale(1);
+        }
+        50% {
+          opacity: 0.8;
+          transform: scale(1.5);
+        }
+      }
+
+      /* ─── BOTTOM LINE ─── */
+      .bottom-bar {
+        position: relative;
+        z-index: 10;
+        text-align: center;
+        padding: 2rem;
+        border-top: 1px solid rgba(200, 134, 10, 0.08);
+      }
+      .bottom-bar p {
+        font-family: "Space Mono", monospace;
+        font-size: 0.6rem;
+        letter-spacing: 0.2em;
+        color: rgba(107, 96, 85, 0.5);
+        text-transform: uppercase;
+      }
+
+      /* ─── AMBIENT GLOW ─── */
+      .glow-center {
+        position: fixed;
+        bottom: -20vh;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 60vw;
+        height: 40vh;
+        background: radial-gradient(
+          ellipse,
+          rgba(200, 134, 10, 0.07) 0%,
+          transparent 70%
+        );
+        pointer-events: none;
+        z-index: 2;
+      }
+
+      /* ─── DIVIDER ─── */
+      .divider {
+        position: relative;
+        z-index: 10;
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        max-width: 200px;
+        margin: 0 auto 2rem;
+        opacity: 0.3;
+      }
+      .divider::before,
+      .divider::after {
+        content: "";
+        flex: 1;
+        height: 1px;
+        background: var(--gold);
+      }
+      .divider-icon {
+        font-size: 0.6rem;
+        color: var(--gold);
+      }
+
+      /* ─── ANIMATIONS ─── */
+      @keyframes fadeUp {
+        from {
+          opacity: 0;
+          transform: translateY(20px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      /* ─── RESPONSIVE ─── */
+      @media (max-width: 700px) {
+        .cards {
+          grid-template-columns: 1fr;
+        }
+        header {
+          padding: 1.2rem 1.5rem;
+        }
+        .badge {
+          display: none;
+        }
+        .countdown {
+          gap: 0.6rem;
+        }
+        .cd-num {
+          font-size: 2.2rem;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <canvas id="sparks"></canvas>
+    <div class="glow-center"></div>
+
+    <header>
+      <div class="logo">K<span>.</span>A<span>.</span>T<span>.</span>S</div>
+      <div class="badge">Coming Soon</div>
+    </header>
+
+    <main>
+      <p class="eyebrow">Khatter All Technical Solutions</p>
+
+      <h1 class="headline">
+        Something <em>great</em> is<br />
+        <span class="shimmer-word">cooking.</span>
+      </h1>
+
+      <p class="subline">
+        A multi-brand ecosystem across technology, education, and legal — built
+        to simplify growth for the modern world.
+      </p>
+
+      <div class="countdown">
+        <div class="cd-block">
+          <span class="cd-num" id="cd-days">00</span>
+          <span class="cd-label">Days</span>
+        </div>
+        <div class="cd-sep">:</div>
+        <div class="cd-block">
+          <span class="cd-num" id="cd-hours">00</span>
+          <span class="cd-label">Hours</span>
+        </div>
+        <div class="cd-sep">:</div>
+        <div class="cd-block">
+          <span class="cd-num" id="cd-mins">00</span>
+          <span class="cd-label">Mins</span>
+        </div>
+        <div class="cd-sep">:</div>
+        <div class="cd-block">
+          <span class="cd-num" id="cd-secs">00</span>
+          <span class="cd-label">Secs</span>
+        </div>
+      </div>
+
+      <div class="notify-wrap" id="notify-form">
+        <input
+          class="notify-input"
+          type="email"
+          placeholder="your@email.com"
+          id="email-input"
+        />
+        <button class="notify-btn" onclick="handleNotify()">Notify Me</button>
+      </div>
+      <p class="success-msg" id="success-msg">
+        ✦ You're on the list. Something great awaits.
+      </p>
+    </main>
+
+    <!-- Verticals Section -->
+    <section class="verticals">
+      <div class="divider"><span class="divider-icon">✦</span></div>
+      <p class="section-label">Three Pillars. One Ecosystem.</p>
+
+      <div class="cards">
+        <div class="card">
+          <div class="card-dot"></div>
+          <div class="card-number">01</div>
+          <span class="card-tag">Learning & AI</span>
+          <h3 class="card-name">KATS</h3>
+          <p class="card-desc">
+            Tech and AI-focused learning, mentorship programs, and emerging
+            technology guidance for the next generation of builders.
+          </p>
+        </div>
+        <div class="card">
+          <div class="card-dot"></div>
+          <div class="card-number">02</div>
+          <span class="card-tag">Skill Development</span>
+          <h3 class="card-name">KATS Guru</h3>
+          <p class="card-desc">
+            Guided learning paths, skill development programs, and career
+            coaching to unlock your professional potential.
+          </p>
+        </div>
+        <div class="card">
+          <div class="card-dot"></div>
+          <div class="card-number">03</div>
+          <span class="card-tag">Legal Support</span>
+          <h3 class="card-name">KATS Law</h3>
+          <p class="card-desc">
+            Accessible legal support, consultation services, and professional
+            guidance for individuals and businesses.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <footer class="bottom-bar">
+      <p>
+        © 2025 KATS Services — Patiala, Punjab &nbsp;·&nbsp; Khatter All
+        Technical Solutions
+      </p>
+    </footer>
+
+    <script>
+      /* ─── EMBER PARTICLE SYSTEM ─── */
+      const canvas = document.getElementById("sparks");
+      const ctx = canvas.getContext("2d");
+
+      function resize() {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+      }
+      resize();
+      window.addEventListener("resize", resize);
+
+      class Ember {
+        constructor() {
+          this.reset();
+        }
+        reset() {
+          this.x = Math.random() * canvas.width;
+          this.y = canvas.height + 10;
+          this.vx = (Math.random() - 0.5) * 0.8;
+          this.vy = -(Math.random() * 1.5 + 0.5);
+          this.life = 0;
+          this.maxLife = Math.random() * 200 + 100;
+          this.size = Math.random() * 2.5 + 0.5;
+          this.hue = Math.random() * 30 + 20;
+        }
+        update() {
+          this.x += this.vx + Math.sin(this.life * 0.05) * 0.3;
+          this.y += this.vy;
+          this.life++;
+          this.vx *= 0.999;
+          if (this.life > this.maxLife) this.reset();
+        }
+        draw() {
+          const progress = this.life / this.maxLife;
+          const alpha =
+            progress < 0.2 ? progress / 0.2 : 1 - (progress - 0.2) / 0.8;
+          const brightness = 60 + progress * 20;
+          ctx.beginPath();
+          ctx.arc(
+            this.x,
+            this.y,
+            this.size * (1 - progress * 0.5),
+            0,
+            Math.PI * 2,
+          );
+          ctx.fillStyle = `hsla(${this.hue}, 90%, ${brightness}%, ${alpha * 0.7})`;
+          ctx.fill();
+        }
+      }
+
+      const embers = Array.from({ length: 80 }, () => {
+        const e = new Ember();
+        e.life = Math.random() * e.maxLife;
+        return e;
+      });
+
+      function animate() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        embers.forEach((e) => {
+          e.update();
+          e.draw();
+        });
+        requestAnimationFrame(animate);
+      }
+      animate();
+
+      /* ─── COUNTDOWN ─── */
+      const launch = new Date();
+      launch.setDate(launch.getDate() + 42);
+
+      function tick() {
+        const now = new Date();
+        const diff = launch - now;
+        const d = Math.floor(diff / 86400000);
+        const h = Math.floor((diff % 86400000) / 3600000);
+        const m = Math.floor((diff % 3600000) / 60000);
+        const s = Math.floor((diff % 60000) / 1000);
+        document.getElementById("cd-days").textContent = String(d).padStart(
+          2,
+          "0",
+        );
+        document.getElementById("cd-hours").textContent = String(h).padStart(
+          2,
+          "0",
+        );
+        document.getElementById("cd-mins").textContent = String(m).padStart(
+          2,
+          "0",
+        );
+        document.getElementById("cd-secs").textContent = String(s).padStart(
+          2,
+          "0",
+        );
+      }
+      tick();
+      setInterval(tick, 1000);
+
+      /* ─── NOTIFY ─── */
+      function handleNotify() {
+        const val = document.getElementById("email-input").value.trim();
+        if (!val || !val.includes("@")) {
+          document.getElementById("email-input").style.borderBottom =
+            "1px solid #ff4444";
+          return;
+        }
+        document.getElementById("notify-form").style.display = "none";
+        const msg = document.getElementById("success-msg");
+        msg.style.display = "block";
+        msg.style.animation = "fadeUp 0.6s ease forwards";
+      }
+
+      /* ─── CURSOR GLOW ─── */
+      const glow = document.createElement("div");
+      glow.style.cssText =
+        "position:fixed;width:300px;height:300px;border-radius:50%;background:radial-gradient(circle,rgba(200,134,10,0.04) 0%,transparent 70%);pointer-events:none;z-index:5;transform:translate(-50%,-50%);transition:opacity 0.3s;";
+      document.body.appendChild(glow);
+      document.addEventListener("mousemove", (e) => {
+        glow.style.left = e.clientX + "px";
+        glow.style.top = e.clientY + "px";
+      });
+    </script>
+  </body>
+</html>
